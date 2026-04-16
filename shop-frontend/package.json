@@ -1,0 +1,24 @@
+{
+  "name": "shop-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node start.js",
+    "build": "node start.js build",
+    "preview": "node start.js preview"
+  },
+  "dependencies": {
+    "vue": "3.2.47",
+    "vue-router": "4.1.6",
+    "axios": "0.24.0",
+    "element-plus": "2.2.28",
+    "@element-plus/icons-vue": "2.0.10",
+    "pinia": "2.0.28"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "2.3.4",
+    "vite": "2.9.15",
+    "sass": "1.50.1",
+    "crypto-js": "4.1.1"
+  }
+}
