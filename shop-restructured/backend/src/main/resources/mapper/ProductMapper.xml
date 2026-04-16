@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.ProductMapper">
+    
+    <resultMap id="BaseResultMap" type="com.shop.entity.Product">
+        <id column="product_id" jdbcType="INTEGER" property="productId" />
+        <result column="product_name" jdbcType="VARCHAR" property="productName" />
+        <result column="sale_price" jdbcType="DECIMAL" property="salePrice" />
+        <result column="cost_price" jdbcType="DECIMAL" property="costPrice" />
+        <result column="picture" jdbcType="VARCHAR" property="picture" />
+        <result column="description" jdbcType="VARCHAR" property="description" />
+        <result column="is_hot" jdbcType="TINYINT" property="isHot" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="stock_quantity" jdbcType="INTEGER" property="stockQuantity" />
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        product_id, product_name, sale_price, cost_price, picture, description, 
+        is_hot, create_time, stock_quantity
+    </sql>
+    
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM product
+        WHERE product_id = #{productId,jdbcType=INTEGER}
+    </select>
+    
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM product
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByName" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM product
+        WHERE product_name LIKE CONCAT('%', #{productName}, '%')
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectNewProducts" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM product
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+    
+    <select id="selectHotProducts" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM product
+        WHERE is_hot = 1
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+    
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM product
+        WHERE product_id = #{productId,jdbcType=INTEGER}
+    </delete>
+    
+    <insert id="insert" parameterType="com.shop.entity.Product" useGeneratedKeys="true" keyProperty="productId">
+        INSERT INTO product (product_name, sale_price, cost_price, 
+            picture, description, is_hot, create_time, stock_quantity)
+        VALUES (#{productName,jdbcType=VARCHAR}, #{salePrice,jdbcType=DECIMAL}, 
+            #{costPrice,jdbcType=DECIMAL}, #{picture,jdbcType=VARCHAR}, 
+            #{description,jdbcType=VARCHAR}, #{isHot,jdbcType=TINYINT}, 
+            NOW(), #{stockQuantity,jdbcType=INTEGER})
+    </insert>
+    
+    <insert id="insertSelective" parameterType="com.shop.entity.Product" useGeneratedKeys="true" keyProperty="productId">
+        INSERT INTO product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productName != null">product_name,</if>
+            <if test="salePrice != null">sale_price,</if>
+            <if test="costPrice != null">cost_price,</if>
+            <if test="picture != null">picture,</if>
+            <if test="description != null">description,</if>
+            <if test="isHot != null">is_hot,</if>
+            <if test="stockQuantity != null">stock_quantity,</if>
+            create_time
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="productName != null">#{productName,jdbcType=VARCHAR},</if>
+            <if test="salePrice != null">#{salePrice,jdbcType=DECIMAL},</if>
+            <if test="costPrice != null">#{costPrice,jdbcType=DECIMAL},</if>
+            <if test="picture != null">#{picture,jdbcType=VARCHAR},</if>
+            <if test="description != null">#{description,jdbcType=VARCHAR},</if>
+            <if test="isHot != null">#{isHot,jdbcType=TINYINT},</if>
+            <if test="stockQuantity != null">#{stockQuantity,jdbcType=INTEGER},</if>
+            NOW()
+        </trim>
+    </insert>
+    
+    <update id="updateByPrimaryKeySelective" parameterType="com.shop.entity.Product">
+        UPDATE product
+        <set>
+            <if test="productName != null">product_name = #{productName,jdbcType=VARCHAR},</if>
+            <if test="salePrice != null">sale_price = #{salePrice,jdbcType=DECIMAL},</if>
+            <if test="costPrice != null">cost_price = #{costPrice,jdbcType=DECIMAL},</if>
+            <if test="picture != null">picture = #{picture,jdbcType=VARCHAR},</if>
+            <if test="description != null">description = #{description,jdbcType=VARCHAR},</if>
+            <if test="isHot != null">is_hot = #{isHot,jdbcType=TINYINT},</if>
+            <if test="stockQuantity != null">stock_quantity = #{stockQuantity,jdbcType=INTEGER},</if>
+        </set>
+        WHERE product_id = #{productId,jdbcType=INTEGER}
+    </update>
+    
+    <update id="updateByPrimaryKey" parameterType="com.shop.entity.Product">
+        UPDATE product
+        SET product_name = #{productName,jdbcType=VARCHAR},
+            sale_price = #{salePrice,jdbcType=DECIMAL},
+            cost_price = #{costPrice,jdbcType=DECIMAL},
+            picture = #{picture,jdbcType=VARCHAR},
+            description = #{description,jdbcType=VARCHAR},
+            is_hot = #{isHot,jdbcType=TINYINT},
+            stock_quantity = #{stockQuantity,jdbcType=INTEGER}
+        WHERE product_id = #{productId,jdbcType=INTEGER}
+    </update>
+    
+    <update id="reduceStock">
+        UPDATE product
+        SET stock_quantity = stock_quantity - #{quantity}
+        WHERE product_id = #{productId} AND stock_quantity >= #{quantity}
+    </update>
+    
+    <update id="batchUpdateStock">
+        UPDATE product
+        SET stock_quantity = stock_quantity - 1
+        WHERE product_id IN
+        <foreach collection="productIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

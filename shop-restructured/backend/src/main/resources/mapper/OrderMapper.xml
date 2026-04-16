@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.OrderMapper">
+    
+    <resultMap id="BaseResultMap" type="com.shop.entity.Order">
+        <id column="order_id" jdbcType="INTEGER" property="orderId" />
+        <result column="receiver_name" jdbcType="VARCHAR" property="receiverName" />
+        <result column="phone" jdbcType="VARCHAR" property="phone" />
+        <result column="remark" jdbcType="VARCHAR" property="remark" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+        <result column="total_amount" jdbcType="DECIMAL" property="totalAmount" />
+        <result column="postal_code" jdbcType="VARCHAR" property="postalCode" />
+        <result column="address" jdbcType="VARCHAR" property="address" />
+        <result column="status" jdbcType="INTEGER" property="status" />
+        <result column="user_id" jdbcType="INTEGER" property="userId" />
+        <collection property="orderItems" ofType="com.shop.entity.OrderItem" 
+                    column="order_id" select="com.shop.mapper.OrderItemMapper.selectByOrderId"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        order_id, receiver_name, phone, remark, create_time, total_amount, 
+        postal_code, address, status, user_id
+    </sql>
+    
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM `order`
+        WHERE order_id = #{orderId,jdbcType=INTEGER}
+    </select>
+    
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM `order`
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM `order`
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM `order`
+        WHERE status = #{status}
+        ORDER BY create_time DESC
+    </select>
+    
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM `order`
+        WHERE order_id = #{orderId,jdbcType=INTEGER}
+    </delete>
+    
+    <insert id="insert" parameterType="com.shop.entity.Order" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO `order` (receiver_name, phone, remark, create_time, total_amount, 
+            postal_code, address, status, user_id)
+        VALUES (#{receiverName,jdbcType=VARCHAR}, #{phone,jdbcType=VARCHAR}, 
+            #{remark,jdbcType=VARCHAR}, NOW(), #{totalAmount,jdbcType=DECIMAL}, 
+            #{postalCode,jdbcType=VARCHAR}, #{address,jdbcType=VARCHAR}, 
+            #{status,jdbcType=INTEGER}, #{userId,jdbcType=INTEGER})
+    </insert>
+    
+    <insert id="insertSelective" parameterType="com.shop.entity.Order" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO `order`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="receiverName != null">receiver_name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="remark != null">remark,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="postalCode != null">postal_code,</if>
+            <if test="address != null">address,</if>
+            <if test="status != null">status,</if>
+            <if test="userId != null">user_id,</if>
+            create_time
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="receiverName != null">#{receiverName,jdbcType=VARCHAR},</if>
+            <if test="phone != null">#{phone,jdbcType=VARCHAR},</if>
+            <if test="remark != null">#{remark,jdbcType=VARCHAR},</if>
+            <if test="totalAmount != null">#{totalAmount,jdbcType=DECIMAL},</if>
+            <if test="postalCode != null">#{postalCode,jdbcType=VARCHAR},</if>
+            <if test="address != null">#{address,jdbcType=VARCHAR},</if>
+            <if test="status != null">#{status,jdbcType=INTEGER},</if>
+            <if test="userId != null">#{userId,jdbcType=INTEGER},</if>
+            NOW()
+        </trim>
+    </insert>
+    
+    <update id="updateByPrimaryKeySelective" parameterType="com.shop.entity.Order">
+        UPDATE `order`
+        <set>
+            <if test="receiverName != null">receiver_name = #{receiverName,jdbcType=VARCHAR},</if>
+            <if test="phone != null">phone = #{phone,jdbcType=VARCHAR},</if>
+            <if test="remark != null">remark = #{remark,jdbcType=VARCHAR},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount,jdbcType=DECIMAL},</if>
+            <if test="postalCode != null">postal_code = #{postalCode,jdbcType=VARCHAR},</if>
+            <if test="address != null">address = #{address,jdbcType=VARCHAR},</if>
+            <if test="status != null">status = #{status,jdbcType=INTEGER},</if>
+            <if test="userId != null">user_id = #{userId,jdbcType=INTEGER},</if>
+        </set>
+        WHERE order_id = #{orderId,jdbcType=INTEGER}
+    </update>
+    
+    <update id="updateByPrimaryKey" parameterType="com.shop.entity.Order">
+        UPDATE `order`
+        SET receiver_name = #{receiverName,jdbcType=VARCHAR},
+            phone = #{phone,jdbcType=VARCHAR},
+            remark = #{remark,jdbcType=VARCHAR},
+            total_amount = #{totalAmount,jdbcType=DECIMAL},
+            postal_code = #{postalCode,jdbcType=VARCHAR},
+            address = #{address,jdbcType=VARCHAR},
+            status = #{status,jdbcType=INTEGER},
+            user_id = #{userId,jdbcType=INTEGER}
+        WHERE order_id = #{orderId,jdbcType=INTEGER}
+    </update>
+</mapper>

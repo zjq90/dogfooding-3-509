@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.OrderItemMapper">
+    
+    <resultMap id="BaseResultMap" type="com.shop.entity.OrderItem">
+        <id column="item_id" jdbcType="INTEGER" property="itemId" />
+        <result column="product_name" jdbcType="VARCHAR" property="productName" />
+        <result column="price" jdbcType="DECIMAL" property="price" />
+        <result column="quantity" jdbcType="INTEGER" property="quantity" />
+        <result column="order_id" jdbcType="INTEGER" property="orderId" />
+        <result column="product_id" jdbcType="INTEGER" property="productId" />
+        <association property="product" javaType="com.shop.entity.Product" 
+                     column="product_id" select="com.shop.mapper.ProductMapper.selectByPrimaryKey"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        item_id, product_name, price, quantity, order_id, product_id
+    </sql>
+    
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM order_item
+        WHERE item_id = #{itemId,jdbcType=INTEGER}
+    </select>
+    
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM order_item
+        WHERE order_id = #{orderId}
+    </select>
+    
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM order_item
+        WHERE item_id = #{itemId,jdbcType=INTEGER}
+    </delete>
+    
+    <insert id="insert" parameterType="com.shop.entity.OrderItem" useGeneratedKeys="true" keyProperty="itemId">
+        INSERT INTO order_item (product_name, price, quantity, order_id, product_id)
+        VALUES (#{productName,jdbcType=VARCHAR}, #{price,jdbcType=DECIMAL}, 
+            #{quantity,jdbcType=INTEGER}, #{orderId,jdbcType=INTEGER}, #{productId,jdbcType=INTEGER})
+    </insert>
+    
+    <insert id="insertSelective" parameterType="com.shop.entity.OrderItem" useGeneratedKeys="true" keyProperty="itemId">
+        INSERT INTO order_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productName != null">product_name,</if>
+            <if test="price != null">price,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="productId != null">product_id,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="productName != null">#{productName,jdbcType=VARCHAR},</if>
+            <if test="price != null">#{price,jdbcType=DECIMAL},</if>
+            <if test="quantity != null">#{quantity,jdbcType=INTEGER},</if>
+            <if test="orderId != null">#{orderId,jdbcType=INTEGER},</if>
+            <if test="productId != null">#{productId,jdbcType=INTEGER},</if>
+        </trim>
+    </insert>
+    
+    <insert id="batchInsert">
+        INSERT INTO order_item (product_name, price, quantity, order_id, product_id)
+        VALUES
+        <foreach collection="items" item="item" separator=",">
+            (#{item.productName}, #{item.price}, #{item.quantity}, #{item.orderId}, #{item.productId})
+        </foreach>
+    </insert>
+    
+    <update id="updateByPrimaryKeySelective" parameterType="com.shop.entity.OrderItem">
+        UPDATE order_item
+        <set>
+            <if test="productName != null">product_name = #{productName,jdbcType=VARCHAR},</if>
+            <if test="price != null">price = #{price,jdbcType=DECIMAL},</if>
+            <if test="quantity != null">quantity = #{quantity,jdbcType=INTEGER},</if>
+            <if test="orderId != null">order_id = #{orderId,jdbcType=INTEGER},</if>
+            <if test="productId != null">product_id = #{productId,jdbcType=INTEGER},</if>
+        </set>
+        WHERE item_id = #{itemId,jdbcType=INTEGER}
+    </update>
+    
+    <update id="updateByPrimaryKey" parameterType="com.shop.entity.OrderItem">
+        UPDATE order_item
+        SET product_name = #{productName,jdbcType=VARCHAR},
+            price = #{price,jdbcType=DECIMAL},
+            quantity = #{quantity,jdbcType=INTEGER},
+            order_id = #{orderId,jdbcType=INTEGER},
+            product_id = #{productId,jdbcType=INTEGER}
+        WHERE item_id = #{itemId,jdbcType=INTEGER}
+    </update>
+</mapper>
