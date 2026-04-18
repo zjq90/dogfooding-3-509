@@ -37,7 +37,7 @@ Forder forder = (Forder)session.getAttribute("forder");
 	</div>
 	<div class="span9">
 <div class="headerAd">
-					<img src="<%=basePath %>/image/header.jpg" width="320" height="50" alt="正品保障" title="正品保障">
+					<img src="" width="320" height="50" alt="正品保障" title="正品保障">
 </div>	</div>
 	<div class="span10 last">
 		<div class="topNav clearfix">

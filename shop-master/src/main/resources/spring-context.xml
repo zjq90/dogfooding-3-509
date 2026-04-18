@@ -11,12 +11,12 @@
 
 	<context:property-placeholder location="classpath:jdbc.properties" />
 	
-	<!-- 连接池 -->
+	<!-- 连接池 - 使用H2数据库 -->
 	<bean id="dataSource" class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
-		<property name="driverClass" value="${mysql.driver.class}" />
-		<property name="jdbcUrl" value="${mysql.jdbc.url}"/>
-		<property name="user" value="${mysql.user}"/>
-		<property name="password" value="${mysql.password}"/>
+		<property name="driverClass" value="${h2.driver.class}" />
+		<property name="jdbcUrl" value="${h2.jdbc.url}"/>
+		<property name="user" value="${h2.user}"/>
+		<property name="password" value="${h2.password}"/>
 	</bean>
 	
 	<!-- 配置sqlSessionFactory -->
