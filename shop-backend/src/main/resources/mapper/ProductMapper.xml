@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.ProductMapper">
+
+    <resultMap id="BaseResultMap" type="com.shop.entity.Product">
+        <id column="pid" property="id"/>
+        <result column="pname" property="pname"/>
+        <result column="sprice" property="sprice"/>
+        <result column="cprice" property="cprice"/>
+        <result column="pic" property="pic"/>
+        <result column="pdesc" property="pdesc"/>
+        <result column="is_hot" property="isHot"/>
+        <result column="pdate" property="pdate"/>
+        <result column="number" property="number"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        pid, pname, sprice, cprice, pic, pdesc, is_hot, pdate, number
+    </sql>
+
+    <select id="selectByPname" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM zk_product
+        WHERE pname LIKE CONCAT('%', #{pname}, '%')
+    </select>
+
+    <select id="selectNewProducts" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM zk_product
+        ORDER BY pdate DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectHotProducts" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM zk_product
+        WHERE is_hot = 1
+        LIMIT 5
+    </select>
+
+    <update id="updateNumber">
+        UPDATE zk_product
+        SET number = #{number}
+        WHERE pid = #{id}
+    </update>
+
+    <update id="reduceNumber">
+        UPDATE zk_product
+        SET number = number - #{number}
+        WHERE pid = #{id} AND number >= #{number}
+    </update>
+
+</mapper>

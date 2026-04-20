@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.SorderMapper">
+
+    <resultMap id="BaseResultMap" type="com.shop.entity.Sorder">
+        <id column="sid" property="id"/>
+        <result column="name" property="name"/>
+        <result column="price" property="price"/>
+        <result column="number" property="number"/>
+        <result column="fid" property="fid"/>
+        <result column="pid" property="pid"/>
+    </resultMap>
+
+    <resultMap id="SorderWithProductMap" type="com.shop.entity.Sorder" extends="BaseResultMap">
+        <association property="product" javaType="com.shop.entity.Product">
+            <id column="pid" property="id"/>
+            <result column="pname" property="pname"/>
+            <result column="sprice" property="sprice"/>
+            <result column="cprice" property="cprice"/>
+            <result column="pic" property="pic"/>
+            <result column="pdesc" property="pdesc"/>
+            <result column="is_hot" property="isHot"/>
+            <result column="pdate" property="pdate"/>
+            <result column="number" property="number"/>
+        </association>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        sid, name, price, number, fid, pid
+    </sql>
+
+    <select id="selectByForderId" resultMap="SorderWithProductMap">
+        SELECT s.*, p.*
+        FROM zk_sorder s
+        LEFT JOIN zk_product p ON s.pid = p.pid
+        WHERE s.fid = #{fid}
+    </select>
+
+    <insert id="batchInsert">
+        INSERT INTO zk_sorder (name, price, number, fid, pid)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.name}, #{item.price}, #{item.number}, #{item.fid}, #{item.pid})
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.ForderMapper">
+
+    <resultMap id="BaseResultMap" type="com.shop.entity.Forder">
+        <id column="fid" property="id"/>
+        <result column="name" property="name"/>
+        <result column="phone" property="phone"/>
+        <result column="remark" property="remark"/>
+        <result column="date" property="date"/>
+        <result column="total" property="total"/>
+        <result column="post" property="post"/>
+        <result column="address" property="address"/>
+        <result column="status" property="status"/>
+        <result column="uid" property="uid"/>
+    </resultMap>
+
+    <resultMap id="ForderWithSorderMap" type="com.shop.entity.Forder" extends="BaseResultMap">
+        <collection property="sorderList" ofType="com.shop.entity.Sorder">
+            <id column="sid" property="id"/>
+            <result column="sname" property="name"/>
+            <result column="sprice" property="price"/>
+            <result column="snumber" property="number"/>
+            <result column="sfid" property="fid"/>
+            <result column="spid" property="pid"/>
+            <association property="product" javaType="com.shop.entity.Product">
+                <id column="ppid" property="id"/>
+                <result column="ppname" property="pname"/>
+                <result column="ppic" property="pic"/>
+            </association>
+        </collection>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        fid, name, phone, remark, date, total, post, address, status, uid
+    </sql>
+
+    <select id="selectAllWithDetails" resultMap="ForderWithSorderMap">
+        SELECT f.*, 
+               s.sid, s.name as sname, s.price as sprice, s.number as snumber, 
+               s.fid as sfid, s.pid as spid,
+               p.pid as ppid, p.pname as ppname, p.pic as ppic
+        FROM zk_forder f
+        LEFT JOIN zk_sorder s ON f.fid = s.fid
+        LEFT JOIN zk_product p ON s.pid = p.pid
+        ORDER BY f.date DESC
+    </select>
+
+    <select id="selectByIdWithDetails" resultMap="ForderWithSorderMap">
+        SELECT f.*, 
+               s.sid, s.name as sname, s.price as sprice, s.number as snumber, 
+               s.fid as sfid, s.pid as spid,
+               p.pid as ppid, p.pname as ppname, p.pic as ppic
+        FROM zk_forder f
+        LEFT JOIN zk_sorder s ON f.fid = s.fid
+        LEFT JOIN zk_product p ON s.pid = p.pid
+        WHERE f.fid = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE zk_forder
+        SET status = #{status}
+        WHERE fid = #{id}
+    </update>
+
+</mapper>
